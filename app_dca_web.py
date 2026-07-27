@@ -5,13 +5,13 @@ st.set_page_config(page_title="Calculadora DCA Ultra Pro", page_icon="📊", lay
 
 # Estilos visuales personalizados para asemejar el diseño oscuro y naranja
 st.markdown("""
-    <style>
-    .main { background-color: #121824; color: #ffffff; }
-    div[data-testid="stMetricValue"] { color: #f59e0b !important; }
-    .stButton>button { background-color: #d97706 !important; color: #000000 !important; font-weight: bold; width: 100%; }
-    .stButton>button:hover { background-color: #b45309 !important; }
-    </style>
-    """, unsafe_allow_html=True)
+<style>
+.main { background-color: #121824; color: #ffffff; }
+div[data-testid="stMetricValue"] { color: #f59e0b !important; }
+.stButton>button { background-color: #d97706 !important; color: #000000 !important; font-weight: bold; width: 100%; }
+.stButton>button:hover { background-color: #b45309 !important; }
+</style>
+""", unsafe_allow_html=True)
 
 st.title("📊 Calculadora DCA Ultra Pro")
 
@@ -21,7 +21,6 @@ st.info("🔹 Modo 2: Por Riesgo Exacto ($ a Perder)")
 # 1. CONFIGURACIÓN GENERAL
 st.header("1. Configuración General")
 col1, col2, col3 = st.columns(3)
-
 with col1:
     target_loss = st.number_input("Pérdida Máxima Deseada ($)", min_value=0.1, value=5.0, step=0.5)
 with col2:
@@ -32,12 +31,11 @@ with col3:
 # 2. GATILLOS Y ESTRATEGIA
 st.header("2. Gatillos y Estrategia")
 col_g1, col_g2 = st.columns(2)
-
 with col_g1:
     trigger_count = st.selectbox("Cantidad de Gatillos", [1, 2, 3, 4, 5], index=2)
 with col_g2:
-    strategy = st.selectbox("Estrategia de Multiplicador", 
-                            ["Martingala 2.0x (Agresivo)", "Multiplicador 1.5x (Moderado)", "Partes Iguales (Conservador)"])
+    strategy = st.selectbox("Estrategia de Multiplicador",
+        ["Martingala 2.0x (Agresivo)", "Multiplicador 1.5x (Moderado)", "Partes Iguales (Conservador)"])
 
 # Campos dinámicos de precios
 st.subheader("Precios de Entrada para los Gatillos")
@@ -49,17 +47,29 @@ cols_prices = st.columns(trigger_count)
 for i in range(trigger_count):
     with cols_prices[i]:
         default_val = defaults[i] if i < len(defaults) else (60.0 + i * 2.0)
-        p = st.number_input(f"Precio G{i+1}", min_value=0.0001, value=default_val, key=f"p_{i}")
+        p = st.number_input(
+            f"Precio G{i+1}",
+            min_value=0.00001,
+            value=default_val,
+            step=0.00001,
+            format="%.5f",
+            key=f"p_{i}",
+        )
         prices.append(p)
 
 # 3. RIESGO Y STOP LOSS
 st.header("3. Riesgo y Stop Loss")
 col_sl1, col_sl2 = st.columns(2)
-
 with col_sl1:
     direction = st.selectbox("Dirección del Trade", ["SHORT (Venta)", "LONG (Compra)"])
 with col_sl2:
-    sl_price = st.number_input("Precio Stop Loss (SL)", min_value=0.0001, value=65.0)
+    sl_price = st.number_input(
+        "Precio Stop Loss (SL)",
+        min_value=0.00001,
+        value=65.0,
+        step=0.00001,
+        format="%.5f",
+    )
 
 # --- CÁLCULOS MATEMÁTICOS ---
 try:
@@ -90,7 +100,6 @@ try:
 
         if total_loss_factor > 0:
             x = target_loss / total_loss_factor
-            
             total_notional = total_w * x
             total_margin = total_notional / leverage
             total_coins = sum_q_factor * x
@@ -98,8 +107,7 @@ try:
 
             # 4. RESULTADOS FINALES
             st.header("4. Resultados Finales")
-            
-            st.metric(label="PRECIO PROMEDIO FINAL", value=f"${avg_price:.4f}")
+            st.metric(label="PRECIO PROMEDIO FINAL", value=f"${avg_price:.5f}")
 
             # Márgenes Individuales
             st.subheader("Margen por Entrada (USDT)")
@@ -107,17 +115,17 @@ try:
             for i in range(trigger_count):
                 with cols_margins[i]:
                     item_margin = (weights[i] * x) / leverage
-                    st.metric(label=f"G{i+1} Margen", value=f"${item_margin:.2f}")
+                    st.metric(label=f"G{i+1} Margen", value=f"${item_margin:.5f}")
 
             # Totales Acumulados
             st.subheader("Totales Acumulados")
-            st.write(f"**Total Monedas:** {total_coins:.2f} Q")
-            st.write(f"**Costo Total (Margen):** ${total_margin:.2f} USDT")
-            st.write(f"**Total Nocional:** ${total_notional:.2f} USD")
+            st.write(f"**Total Monedas:** {total_coins:.5f} Q")
+            st.write(f"**Costo Total (Margen):** ${total_margin:.5f} USDT")
+            st.write(f"**Total Nocional:** ${total_notional:.5f} USD")
 
             # Banner de Pérdida
-            st.error(f"🚨 **PÉRDIDA MÁXIMA TOTAL: -${target_loss:.2f}**")
-            st.caption(f"El exchange descontará aprox. ${total_fees:.2f} USD en comisiones.")
+            st.error(f"🚨 **PÉRDIDA MÁXIMA TOTAL: -${target_loss:.5f}**")
+            st.caption(f"El exchange descontará aprox. ${total_fees:.5f} USD en comisiones.")
         else:
             st.warning("⚠️ Los parámetros ingresados no generan un riesgo válido (revisá el SL).")
 except ZeroDivisionError:
